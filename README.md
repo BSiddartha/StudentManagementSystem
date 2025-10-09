@@ -1,93 +1,170 @@
 # StudentManagementSystem
-# 🎓 Student Management System (Java)
+import java.io.*;
+import java.util.*;
 
-A console-based application built in **Java** that allows users to manage student records efficiently using **Object-Oriented Programming (OOP)** and **File Serialization** concepts.
+// Student class with OOP principles
+class Student implements Serializable {
+    private int id;
+    private String name;
+    private int age;
+    private String course;
 
----
+    public Student(int id, String name, int age, String course) {
+        this.id = id;
+        this.name = name;
+        this.age = age;
+        this.course = course;
+    }
 
-## 💡 Project Overview
+    public int getId() {
+        return id;
+    }
 
-This **Student Management System** enables you to:
-- Add new student details  
-- View all registered students  
-- Update student information  
-- Delete student records  
-- Save and retrieve data using file storage (serialization)
+    public void setName(String name) {
+        this.name = name;
+    }
 
-All data is persisted automatically between sessions — ensuring that student records are not lost when the program is closed.
+    public void setAge(int age) {
+        this.age = age;
+    }
 
----
+    public void setCourse(String course) {
+        this.course = course;
+    }
 
-## 🧰 Technologies Used
+    @Override
+    public String toString() {
+        return "Student ID: " + id + " | Name: " + name + " | Age: " + age + " | Course: " + course;
+    }
+}
+public class StudentManagementSystem {
+	private static final String FILE_NAME = "students.dat";
+    private static List<Student> studentList = new ArrayList<>();
 
-| Concept / Feature | Description |
-|--------------------|-------------|
-| **Language** | Java |
-| **OOP Concepts** | Encapsulation, Abstraction |
-| **File Handling** | Object Serialization (`ObjectOutputStream`, `ObjectInputStream`) |
-| **Collections Framework** | `ArrayList`, `Iterator` |
-| **User Interaction** | `Scanner` for console input |
+    public static void main(String[] args) {
+        loadStudents();
+        Scanner sc = new Scanner(System.in);
 
----
+        while (true) {
+            System.out.println("\n===== Student Management System =====");
+            System.out.println("1. Add Student");
+            System.out.println("2. View Students");
+            System.out.println("3. Update Student");
+            System.out.println("4. Delete Student");
+            System.out.println("5. Save & Exit");
+            System.out.print("Choose an option: ");
+            int choice = sc.nextInt();
 
-## 🗂️ Project Structure
-StudentManagementSystem/
-├── Student.java # Student class with getters, setters, and toString
-├── StudentManagementSystem.java # Main application class
-├── students.dat # Auto-created file storing serialized data
-├── README.md # Project documentation
+            switch (choice) {
+                case 1:
+                    addStudent(sc);
+                    break;
+                case 2:
+                    viewStudents();
+                    break;
+                case 3:
+                    updateStudent(sc);
+                    break;
+                case 4:
+                    deleteStudent(sc);
+                    break;
+                case 5:
+                    saveStudents();
+                    System.out.println("Data saved. Exiting...");
+                    sc.close();
+                    return;
+                default:
+                    System.out.println("Invalid choice! Try again.");
+            }
+        }
+    }
 
+    // Add new student
+    private static void addStudent(Scanner sc) {
+        System.out.print("Enter ID: ");
+        int id = sc.nextInt();
+        sc.nextLine(); // consume newline
+        System.out.print("Enter Name: ");
+        String name = sc.nextLine();
+        System.out.print("Enter Age: ");
+        int age = sc.nextInt();
+        sc.nextLine();
+        System.out.print("Enter Course: ");
+        String course = sc.nextLine();
 
----
+        studentList.add(new Student(id, name, age, course));
+        System.out.println("Student added successfully!");
+    }
 
-## ⚙️ How to Run the Project
+    // View all students
+    private static void viewStudents() {
+        if (studentList.isEmpty()) {
+            System.out.println("No students found!");
+        } else {
+            for (Student s : studentList) {
+                System.out.println(s);
+            }
+        }
+    }
 
-### 🪶 Step 1: Compile the Code
-Open your terminal or command prompt and navigate to the project folder.
+    // Update student details
+    private static void updateStudent(Scanner sc) {
+        System.out.print("Enter Student ID to update: ");
+        int id = sc.nextInt();
+        sc.nextLine();
 
-```bash
-javac StudentManagementSystem.java
-### 🪶 Step 2: Run the Program
-java StudentManagementSystem
+        for (Student s : studentList) {
+            if (s.getId() == id) {
+                System.out.print("Enter new Name: ");
+                s.setName(sc.nextLine());
+                System.out.print("Enter new Age: ");
+                s.setAge(sc.nextInt());
+                sc.nextLine();
+                System.out.print("Enter new Course: ");
+                s.setCourse(sc.nextLine());
+                System.out.println("Student updated successfully!");
+                return;
+            }
+        }
+        System.out.println("Student not found!");
+    }
 
-📋 Menu Options
+    // Delete student
+    private static void deleteStudent(Scanner sc) {
+        System.out.print("Enter Student ID to delete: ");
+        int id = sc.nextInt();
 
-Once you run the program, you’ll see a menu like this:
+        Iterator<Student> iterator = studentList.iterator();
+        while (iterator.hasNext()) {
+            Student s = iterator.next();
+            if (s.getId() == id) {
+                iterator.remove();
+                System.out.println("Student deleted successfully!");
+                return;
+            }
+        }
+        System.out.println("Student not found!");
+    }
 
-===== Student Management System =====
-1. Add Student
-2. View Students
-3. Update Student
-4. Delete Student
-5. Save & Exit
+    // Save students to file
+    private static void saveStudents() {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(FILE_NAME))) {
+            oos.writeObject(studentList);
+        } catch (IOException e) {
+            System.out.println("Error saving data: " + e.getMessage());
+        }
+    }
 
-💬 Example Usage
+    // Load students from file
+    @SuppressWarnings("unchecked")
+    private static void loadStudents() {
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(FILE_NAME))) {
+            studentList = (List<Student>) ois.readObject();
+        } catch (FileNotFoundException e) {
+            System.out.println("No existing student data found.");
+        } catch (Exception e) {
+            System.out.println("Error loading data: " + e.getMessage());
+        }
+    }
 
-Add a Student
-
-Enter ID: 1
-Enter Name: ramu
-Enter Age: 22
-Enter Course: Java Programming
-
-
-View Students
-
-Student ID: 1 | Name: ramu | Age: 22 | Course: Java Programming
-
-🧠 Key Features
-✅ Uses OOP principles (Encapsulation & Classes)
-✅ Persistent storage using file serialization
-✅ Dynamic list management with ArrayList
-✅ Clean console-based interface
-✅ Error handling for invalid inputs and missing data
-
-🚀 Future Enhancements
-Add database integration (MySQL / PostgreSQL)
-Develop GUI version using JavaFX or Swing
-Add search and sorting functionalities
-Integrate user authentication for admin access
-
-👨‍💻 Author
-B. Siddartha
-linkedin.com/in/baithathagari-siddartha
+}
